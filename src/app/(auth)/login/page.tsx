@@ -12,6 +12,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import BrandLogo from '@/components/reusable/BrandLogo';
 
 export default function LoginForm() {
+    const DEMO_EMAIL = 'zyslet@gmail.com';
+    const DEMO_PASSWORD = '@zyslet1234';
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -70,6 +73,10 @@ export default function LoginForm() {
                             Welcome Back
                         </h1>
                         <p className="text-gray-500">Sign in to your admin account</p>
+                        <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-left">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">CV Demo Access</p>
+                            <p className="text-xs text-blue-900 mt-1">Use the demo email and password shown in placeholders.</p>
+                        </div>
                     </div>
 
                     {/* Login Form */}
@@ -85,7 +92,7 @@ export default function LoginForm() {
                                     id="email"
                                     type="email"
                                     required
-                                    placeholder="Enter your email"
+                                    placeholder={DEMO_EMAIL}
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     className="pl-10 h-12 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200"
@@ -105,7 +112,7 @@ export default function LoginForm() {
                                     id="password"
                                     type={showPassword ? 'text' : 'password'}
                                     required
-                                    placeholder="Enter your password"
+                                    placeholder={DEMO_PASSWORD}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     className="pl-10 pr-10 h-12 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200"
@@ -141,7 +148,7 @@ export default function LoginForm() {
 
                     {/* Footer */}
                     <div className="mt-8 text-center">
-                        <p className="text-sm text-gray-500">Protected by enterprise-grade security</p>
+                        <p className="text-sm text-gray-500">Zyslet Admin Demo • Built for portfolio showcase</p>
                     </div>
                 </CardContent>
             </Card>
