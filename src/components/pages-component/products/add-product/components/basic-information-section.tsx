@@ -166,7 +166,7 @@ export function AddProductBasicInformationSection({
                         label="Bundle Products (free shipping)"
                         options={
                             bundleProductsData?.data?.map((product: any) => ({
-                                value: product?.id,
+                                value: product?._id || product?.id,
                                 label: product?.title,
                             })) || []
                         }

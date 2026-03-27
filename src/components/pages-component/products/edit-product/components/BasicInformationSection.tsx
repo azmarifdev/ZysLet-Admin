@@ -61,9 +61,11 @@ export function BasicInformationSection({
 
     const bundleProductsOptions =
         bundleProductsData?.data
-            ?.filter((prod: any) => prod?.id !== product?._id)
+            ?.filter(
+                (prod: any) => (prod?._id || prod?.id) !== product?._id
+            )
             ?.map((pd: any) => ({
-                value: pd?.id,
+                value: pd?._id || pd?.id,
                 label: pd?.title,
             })) || [];
 
@@ -101,9 +103,15 @@ export function BasicInformationSection({
         const updatedData = {
             ...data,
             id: product?._id,
-            bundle_products: bundleProducts?.map(
-                (product: any) => product.value
-            ),
+            bundle_products: bundleProducts
+                ?.map((item: any) => item?.value)
+                ?.filter(
+                    (value: any) =>
+                        typeof value === "string" &&
+                        value.trim() !== "" &&
+                        value !== "undefined" &&
+                        value !== "null"
+                ),
         };
         const response = await updateProduct(updatedData).unwrap();
 

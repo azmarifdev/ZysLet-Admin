@@ -200,8 +200,18 @@ export default function ProductAddPage() {
         }
 
         if (Array.isArray(bundleProducts)) {
-            bundleProducts.forEach((product) => {
-                newFormData.append(`bundle_products[]`, product.value);
+            const validBundleProductIds = bundleProducts
+                .map((product) => product?.value)
+                .filter(
+                    (value): value is string =>
+                        typeof value === "string" &&
+                        value.trim() !== "" &&
+                        value !== "undefined" &&
+                        value !== "null"
+                );
+
+            validBundleProductIds.forEach((id) => {
+                newFormData.append("bundle_products", id);
             });
         }
 

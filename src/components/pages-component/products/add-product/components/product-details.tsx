@@ -35,26 +35,6 @@ export function ProductDetailsSection({
                     type="url"
                 />
 
-                {/* Important Note - Text Editor */}
-                <div>
-                    <label
-                        htmlFor="important_note"
-                        className="block text-gray-700 mb-1.5">
-                        Important Note
-                    </label>
-                    <TextEditor
-                        id="important-note-editor"
-                        value={importantNote}
-                        onChange={onImportantNoteChange}
-                    />
-
-                    {errors.important_note && (
-                        <p className="mt-1 text-sm text-red-600">
-                            {typeof errors.important_note?.message ===
-                                "string" && errors.important_note.message}
-                        </p>
-                    )}
-                </div>
                 {/* Main Features - Text Editor */}
                 <div>
                     <label
@@ -71,6 +51,25 @@ export function ProductDetailsSection({
                         <p className="mt-1 text-sm text-red-600">
                             {typeof errors.main_features?.message ===
                                 "string" && errors.main_features.message}
+                        </p>
+                    )}
+                </div>
+                {/* Important Note - Text Editor */}
+                <div>
+                    <label
+                        htmlFor="important_note"
+                        className="block text-gray-700 mb-1.5">
+                        Important Note
+                    </label>
+                    <TextEditor
+                        id="important-note-editor"
+                        value={importantNote}
+                        onChange={onImportantNoteChange}
+                    />
+                    {errors.important_note && (
+                        <p className="mt-1 text-sm text-red-600">
+                            {typeof errors.important_note?.message ===
+                                "string" && errors.important_note.message}
                         </p>
                     )}
                 </div>
