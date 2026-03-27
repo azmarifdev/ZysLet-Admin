@@ -22,6 +22,15 @@ export default function LoginForm() {
     const [loginUser, { isLoading }] = useLoginUserMutation();
     const router = useRouter();
 
+    const handleCopy = async (text: string, label: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            toast.success(`${label} copied`);
+        } catch (error) {
+            toast.error(`Failed to copy ${label.toLowerCase()}`);
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (password.length < 6) {
@@ -75,7 +84,31 @@ export default function LoginForm() {
                         <p className="text-gray-500">Sign in to your admin account</p>
                         <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-left">
                             <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">CV Demo Access</p>
-                            <p className="text-xs text-blue-900 mt-1">Use the demo email and password shown in placeholders.</p>
+                            <p className="text-xs text-blue-900 mt-1 mb-2">
+                                Copy credentials and paste into the login inputs.
+                            </p>
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <Input value={DEMO_EMAIL} readOnly className="h-9 bg-white text-sm" />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="h-9 px-3 text-xs whitespace-nowrap"
+                                        onClick={() => handleCopy(DEMO_EMAIL, 'Email')}>
+                                        Copy
+                                    </Button>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Input value={DEMO_PASSWORD} readOnly className="h-9 bg-white text-sm" />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="h-9 px-3 text-xs whitespace-nowrap"
+                                        onClick={() => handleCopy(DEMO_PASSWORD, 'Password')}>
+                                        Copy
+                                    </Button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -148,7 +181,7 @@ export default function LoginForm() {
 
                     {/* Footer */}
                     <div className="mt-8 text-center">
-                        <p className="text-sm text-gray-500">Zyslet Admin Demo • Built for portfolio showcase</p>
+                        <p className="text-sm text-gray-500">Protected by enterprise-grade security</p>
                     </div>
                 </CardContent>
             </Card>
