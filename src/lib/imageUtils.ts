@@ -13,7 +13,7 @@ export const getImageUrl = (imageUrl: string | undefined | null): string => {
     }
 
     // Get base URL from environment with production fallback
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://pickone-server.onrender.com';
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://server.zyslet.com';
 
     const trimmedImageUrl = imageUrl.trim();
 
