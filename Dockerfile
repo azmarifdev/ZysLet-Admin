@@ -3,7 +3,7 @@ FROM node:22.0-alpine
 WORKDIR /src
 
 # Build arguments for Next.js environment variables
-ARG NEXT_PUBLIC_BASE_URL=https://server.zyslet.com
+ARG NEXT_PUBLIC_BASE_URL=https://pickone-server.onrender.com
 
 # Set environment variables for build
 ENV NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL
