@@ -6,8 +6,11 @@ import {useProductDetailsQuery} from "@/redux/api/productApi";
 import {useSearchParams} from "next/navigation";
 
 const ProductEditPage = () => {
-    const id = useSearchParams().get("id");
-    const hasInvalidId = !id || id === "undefined" || id === "null";
+    const rawId = useSearchParams().get("id");
+    const id = (rawId || "").trim();
+    const lowerId = id.toLowerCase();
+    const hasInvalidId =
+        !id || lowerId === "undefined" || lowerId === "null";
 
     const {
         data: productResponse,

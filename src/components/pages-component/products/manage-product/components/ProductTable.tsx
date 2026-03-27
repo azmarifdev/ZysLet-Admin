@@ -9,6 +9,19 @@ import { useRouter } from 'next/navigation';
 import DeleteConfirmDialog from '@/components/pages-component/category/DeleteConfirmDialog';
 import { getImageUrl } from '@/lib/imageUtils';
 
+const resolveProductId = (product: any): string => {
+    const rawId =
+        product?._id ||
+        product?.id ||
+        product?.product_id ||
+        product?.productId ||
+        product?.product?._id ||
+        product?.product?.id;
+
+    if (!rawId) return '';
+    return String(rawId).trim();
+};
+
 const ProductTable = ({ data }: { data: any[] }) => {
     const [togglePublish] = useTogglePublishMutation();
     const router = useRouter();
@@ -22,6 +35,7 @@ const ProductTable = ({ data }: { data: any[] }) => {
     const [deleteProduct, { isLoading }] = useDeleteProductMutation();
 
     const handleDeleteProduct = async (id: string) => {
+        if (!id) return;
         await deleteProduct(id).unwrap();
         setIsDeleteDialogOpen(false);
     };
@@ -53,7 +67,7 @@ const ProductTable = ({ data }: { data: any[] }) => {
                 </TableHeader>
                 <TableBody className="bg-white divide-y divide-gray-200">
                     {data?.map((product: any, i: number) => {
-                        const productId = product?._id || product?.id;
+                        const productId = resolveProductId(product);
                         const hasProductId = Boolean(productId);
 
                         return (
@@ -91,7 +105,7 @@ const ProductTable = ({ data }: { data: any[] }) => {
                             <TableCell className="px-6 py-4">
                                 <div className="text-sm">
                                     <p className="text-gray-900 font-medium">#{i + 1}</p>
-                                    <p className="text-gray-500 text-xs">ID: {(product?._id || product?.id)?.slice(-6)}</p>
+                                    <p className="text-gray-500 text-xs">ID: {productId?.slice(-6)}</p>
                                 </div>
                             </TableCell>
 
@@ -150,7 +164,11 @@ const ProductTable = ({ data }: { data: any[] }) => {
                             <TableCell className="px-6 py-4">
                                 <div className="flex items-center space-x-2">
                                     <Link
-                                        href={hasProductId ? `/product/manage-product/view?productId=${productId}` : "#"}
+                                        href={
+                                            hasProductId
+                                                ? `/product/manage-product/view?productId=${encodeURIComponent(productId)}`
+                                                : "#"
+                                        }
                                         aria-disabled={!hasProductId}
                                         onClick={(e) => {
                                             if (!hasProductId) e.preventDefault();
@@ -167,7 +185,11 @@ const ProductTable = ({ data }: { data: any[] }) => {
                                     <button
                                         onClick={() => {
                                             if (!hasProductId) return;
-                                            router.push(`/product/manage-product/edit-product?id=${productId}`);
+                                            router.push(
+                                                `/product/manage-product/edit-product?id=${encodeURIComponent(
+                                                    productId
+                                                )}`
+                                            );
                                         }}
                                         disabled={!hasProductId}
                                         className={`inline-flex items-center px-3 py-1.5 border rounded-lg text-sm font-medium transition-colors ${
@@ -202,7 +224,7 @@ const ProductTable = ({ data }: { data: any[] }) => {
                     onClose={() => setIsDeleteDialogOpen(false)}
                     onConfirm={() =>
                         handleDeleteProduct(
-                            selectedProduct?._id || selectedProduct?.id
+                            resolveProductId(selectedProduct)
                         )
                     }
                     isDeleting={isLoading}

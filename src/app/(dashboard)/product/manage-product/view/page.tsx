@@ -7,8 +7,11 @@ import {useSearchParams} from "next/navigation";
 const DetailProductPage = () => {
     // Fetch product details using the productId from searchParams
 
-    const id = useSearchParams().get("productId");
-    const hasInvalidId = !id || id === "undefined" || id === "null";
+    const rawId = useSearchParams().get("productId");
+    const id = (rawId || "").trim();
+    const lowerId = id.toLowerCase();
+    const hasInvalidId =
+        !id || lowerId === "undefined" || lowerId === "null";
 
     const {
         data: productResponse,
