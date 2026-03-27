@@ -69,14 +69,14 @@ export function BasicInformationSection({
 
     useEffect(() => {
         const formattedBundleProducts =
-            product.bundle_products?.map((bundleProduct: any) => ({
+            product?.bundle_products?.map((bundleProduct: any) => ({
                 value: bundleProduct._id || bundleProduct.id,
                 label: bundleProduct.title,
             })) || [];
         if (Array.isArray(formattedBundleProducts)) {
             setBundleProducts(formattedBundleProducts);
         }
-    }, [product.bundle_products]);
+    }, [product?.bundle_products]);
 
     useEffect(() => {
         if (product && categories?.data?.length) {

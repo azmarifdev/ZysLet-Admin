@@ -74,15 +74,16 @@ interface Product {
     bundle_products: BundleProduct[];
 }
 
-export default function ProductDetailsAdmin({ product }: { product: Product }) {
-    const [selectedImage, setSelectedImage] = useState(product.thumbnail);
+export default function ProductDetailsAdmin({ product }: { product?: Product }) {
+    const [selectedImage, setSelectedImage] = useState(product?.thumbnail || "");
     const [activeTab, setActiveTab] = useState('overview');
+    const router = useRouter();
+
+    if (!product) return null;
 
     const discountedPrice = product.price - (product.price * product.discount) / 100;
     const formattedCreatedDate = new Date(product.createdAt)?.toLocaleDateString();
     const formattedUpdatedDate = new Date(product.updatedAt)?.toLocaleDateString();
-
-    const router = useRouter();
 
     return (
         <div className="container mx-auto px-4 py-6">

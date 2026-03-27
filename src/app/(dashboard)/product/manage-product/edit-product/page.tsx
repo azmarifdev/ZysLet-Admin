@@ -8,11 +8,18 @@ import {useSearchParams} from "next/navigation";
 const ProductEditPage = () => {
     const id = useSearchParams().get("id");
 
-    const {data: productResponse, isLoading} = useProductDetailsQuery(id);
+    const {
+        data: productResponse,
+        isLoading,
+        isFetching,
+    } = useProductDetailsQuery(id, {
+        skip: !id,
+    });
 
-    if (isLoading) return <Loader />;
+    if (!id || isLoading || isFetching) return <Loader />;
 
     const product = productResponse?.data;
+    if (!product) return <Loader />;
 
     return <ProductEdit product={product} />;
 };

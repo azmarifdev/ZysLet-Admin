@@ -12,6 +12,8 @@ import {DescriptionBlocksSection} from "./components/DescriptionBlocks";
 const ProductEdit = ({product}: {product: any}) => {
     const [activeTab, setActiveTab] = useState("general");
 
+    if (!product) return null;
+
     return (
         <div className="max-w-5xl">
             <h1 className="text-2xl font-bold mb-6 text-gray-900">

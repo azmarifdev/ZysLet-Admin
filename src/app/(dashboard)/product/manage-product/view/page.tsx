@@ -9,11 +9,18 @@ const DetailProductPage = () => {
 
     const id = useSearchParams().get("productId");
 
-    const {data: productResponse, isLoading} = useProductDetailsQuery(id);
+    const {
+        data: productResponse,
+        isLoading,
+        isFetching,
+    } = useProductDetailsQuery(id, {
+        skip: !id,
+    });
 
-    if (isLoading) return <Loader />;
+    if (!id || isLoading || isFetching) return <Loader />;
 
     const product = productResponse?.data;
+    if (!product) return <Loader />;
     // console.log("product: ", product);
 
     return <ProductDetails product={product} />;
