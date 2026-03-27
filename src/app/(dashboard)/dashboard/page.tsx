@@ -146,9 +146,18 @@ const Dashboard = () => {
         totalRevenue: 0,
         pendingOrders: 0,
     });
-    const [monthlyRevenueData, setMonthlyRevenueData] = useState<
+    const [monthlyNetRevenueData, setMonthlyNetRevenueData] = useState<
         {label: string; value: number; color: string}[]
     >([]);
+    const [revenueMetrics, setRevenueMetrics] = useState({
+        grossBookedRevenue: 0,
+        realizedRevenue: 0,
+        pipelineRevenue: 0,
+        lostRevenue: 0,
+        netRevenue: 0,
+        averageOrderValue: 0,
+        projectedMonthRevenue: 0,
+    });
     const [trendData, setTrendData] = useState({
         orderTrend: "+0%",
         orderTrendType: "up" as "up" | "down",
@@ -180,10 +189,47 @@ const Dashboard = () => {
         const pendingOrders = orders.filter(
             (order: any) => order.status === "pending"
         ).length;
-        const totalRevenue = orders.reduce(
+        const grossBookedRevenue = orders.reduce(
             (sum: number, order: any) => sum + Number(order.total_price || 0),
-            0
+            0,
         );
+        const realizedRevenue = orders
+            .filter((order: any) => order.status === "completed")
+            .reduce(
+                (sum: number, order: any) => sum + Number(order.total_price || 0),
+                0,
+            );
+        const pipelineRevenue = orders
+            .filter(
+                (order: any) =>
+                    order.status === "pending" || order.status === "processing",
+            )
+            .reduce(
+                (sum: number, order: any) => sum + Number(order.total_price || 0),
+                0,
+            );
+        const returnedRevenue = orders
+            .filter((order: any) => order.status === "returned")
+            .reduce(
+                (sum: number, order: any) => sum + Number(order.total_price || 0),
+                0,
+            );
+        const cancelledRevenue = orders
+            .filter((order: any) => order.status === "cancelled")
+            .reduce(
+                (sum: number, order: any) => sum + Number(order.total_price || 0),
+                0,
+            );
+        const lostRevenue = returnedRevenue + cancelledRevenue;
+        const netRevenue = Math.max(0, realizedRevenue - returnedRevenue);
+
+        const completedOrdersCount = orders.filter(
+            (order: any) => order.status === "completed",
+        ).length;
+        const averageOrderValue =
+            completedOrdersCount > 0
+                ? Math.round(realizedRevenue / completedOrdersCount)
+                : 0;
 
         // Last 6 months revenue chart
         const monthLabels = Array.from({length: 6}, (_, i) => {
@@ -192,8 +238,14 @@ const Dashboard = () => {
             return d.toLocaleDateString("en-US", {month: "short"});
         });
 
-        const monthRevenueMap = new Map<string, number>();
-        monthLabels.forEach((label) => monthRevenueMap.set(label, 0));
+        const monthNetMap = new Map<string, number>();
+        const monthRealizedMap = new Map<string, number>();
+        const monthReturnedMap = new Map<string, number>();
+        monthLabels.forEach((label) => {
+            monthNetMap.set(label, 0);
+            monthRealizedMap.set(label, 0);
+            monthReturnedMap.set(label, 0);
+        });
 
         orders.forEach((order: any) => {
             if (!order?.createdAt) return;
@@ -201,18 +253,29 @@ const Dashboard = () => {
                 "en-US",
                 {month: "short"}
             );
-            if (monthRevenueMap.has(label)) {
-                monthRevenueMap.set(
-                    label,
-                    (monthRevenueMap.get(label) || 0) +
-                        Number(order.total_price || 0)
-                );
+            if (monthNetMap.has(label)) {
+                const amount = Number(order.total_price || 0);
+                if (order.status === "completed") {
+                    monthRealizedMap.set(
+                        label,
+                        (monthRealizedMap.get(label) || 0) + amount,
+                    );
+                } else if (order.status === "returned") {
+                    monthReturnedMap.set(
+                        label,
+                        (monthReturnedMap.get(label) || 0) + amount,
+                    );
+                }
             }
         });
 
         const monthlyData = monthLabels.map((label) => ({
             label,
-            value: monthRevenueMap.get(label) || 0,
+            value: Math.max(
+                0,
+                (monthRealizedMap.get(label) || 0) -
+                    (monthReturnedMap.get(label) || 0),
+            ),
             color: "#3b82f6",
         }));
 
@@ -260,7 +323,28 @@ const Dashboard = () => {
                       previousMonthOrderCount) *
                   100;
 
-        setMonthlyRevenueData(monthlyData);
+        const now = new Date();
+        const currentDay = now.getDate();
+        const totalDaysInMonth = new Date(
+            now.getFullYear(),
+            now.getMonth() + 1,
+            0,
+        ).getDate();
+        const projectedMonthRevenue =
+            currentDay > 0
+                ? Math.round((currentMonthRevenue / currentDay) * totalDaysInMonth)
+                : 0;
+
+        setMonthlyNetRevenueData(monthlyData);
+        setRevenueMetrics({
+            grossBookedRevenue,
+            realizedRevenue,
+            pipelineRevenue,
+            lostRevenue,
+            netRevenue,
+            averageOrderValue,
+            projectedMonthRevenue,
+        });
         setTrendData({
             orderTrend:
                 `${orderChangePct >= 0 ? "+" : ""}${Math.round(orderChangePct)}%`,
@@ -275,7 +359,7 @@ const Dashboard = () => {
             totalProducts,
             totalReviews,
             pendingOrders,
-            totalRevenue,
+            totalRevenue: netRevenue,
         });
     }, [ordersData, productsData, reviewsData]);
 
@@ -411,7 +495,7 @@ const Dashboard = () => {
                     href="/product/manage-product"
                 />
                 <StatCard
-                    title="Total Revenue"
+                    title="Net Revenue"
                     value={`৳${stats.totalRevenue.toLocaleString()}`}
                     icon={MdTrendingUp}
                     trend={trendData.revenueTrendType}
@@ -469,10 +553,84 @@ const Dashboard = () => {
                     data={orderStatusData}
                 />
                 <SimpleChart
-                    title="Monthly Revenue (Last 6 Months)"
+                    title="Monthly Net Revenue (Last 6 Months)"
                     type="bar"
-                    data={monthlyRevenueData}
+                    data={monthlyNetRevenueData}
                 />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-scale-in">
+                <SimpleChart
+                    title="Revenue Composition"
+                    type="doughnut"
+                    data={[
+                        {
+                            label: "Realized",
+                            value: Math.round(revenueMetrics.realizedRevenue),
+                            color: "#22c55e",
+                        },
+                        {
+                            label: "Pipeline",
+                            value: Math.round(revenueMetrics.pipelineRevenue),
+                            color: "#3b82f6",
+                        },
+                        {
+                            label: "Lost/Returned",
+                            value: Math.round(revenueMetrics.lostRevenue),
+                            color: "#ef4444",
+                        },
+                    ]}
+                />
+                <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                        Revenue Intelligence
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-xl bg-green-50 border border-green-100">
+                            <p className="text-xs text-green-700 font-medium">
+                                Realized Revenue
+                            </p>
+                            <p className="text-xl font-bold text-green-800">
+                                ৳{Math.round(revenueMetrics.realizedRevenue).toLocaleString()}
+                            </p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-blue-50 border border-blue-100">
+                            <p className="text-xs text-blue-700 font-medium">
+                                Pipeline Revenue
+                            </p>
+                            <p className="text-xl font-bold text-blue-800">
+                                ৳{Math.round(revenueMetrics.pipelineRevenue).toLocaleString()}
+                            </p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-red-50 border border-red-100">
+                            <p className="text-xs text-red-700 font-medium">
+                                Lost / Returned
+                            </p>
+                            <p className="text-xl font-bold text-red-800">
+                                ৳{Math.round(revenueMetrics.lostRevenue).toLocaleString()}
+                            </p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-purple-50 border border-purple-100">
+                            <p className="text-xs text-purple-700 font-medium">
+                                Average Order Value
+                            </p>
+                            <p className="text-xl font-bold text-purple-800">
+                                ৳{Math.round(revenueMetrics.averageOrderValue).toLocaleString()}
+                            </p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 sm:col-span-2">
+                            <p className="text-xs text-amber-700 font-medium">
+                                Projected This Month (Run Rate)
+                            </p>
+                            <p className="text-2xl font-bold text-amber-800">
+                                ৳{Math.round(revenueMetrics.projectedMonthRevenue).toLocaleString()}
+                            </p>
+                            <p className="text-xs text-amber-700 mt-1">
+                                Based on current month net revenue pace
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div className="animate-scale-in">
                 <SimpleChart
