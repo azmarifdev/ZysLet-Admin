@@ -52,8 +52,12 @@ const ProductTable = ({ data }: { data: any[] }) => {
                     </TableRow>
                 </TableHeader>
                 <TableBody className="bg-white divide-y divide-gray-200">
-                    {data?.map((product: any, i: number) => (
-                        <TableRow key={product?._id} className="hover:bg-gray-50 transition-colors">
+                    {data?.map((product: any, i: number) => {
+                        const productId = product?._id || product?.id;
+                        const hasProductId = Boolean(productId);
+
+                        return (
+                        <TableRow key={product?._id || product?.id || i} className="hover:bg-gray-50 transition-colors">
                             {/* Product Column */}
                             <TableCell className="px-6 py-4 whitespace-nowrap">
                                 <div className="flex items-center space-x-4">
@@ -87,7 +91,7 @@ const ProductTable = ({ data }: { data: any[] }) => {
                             <TableCell className="px-6 py-4">
                                 <div className="text-sm">
                                     <p className="text-gray-900 font-medium">#{i + 1}</p>
-                                    <p className="text-gray-500 text-xs">ID: {product?._id?.slice(-6)}</p>
+                                    <p className="text-gray-500 text-xs">ID: {(product?._id || product?.id)?.slice(-6)}</p>
                                 </div>
                             </TableCell>
 
@@ -121,9 +125,13 @@ const ProductTable = ({ data }: { data: any[] }) => {
                             <TableCell className="px-6 py-4">
                                 <div className="flex items-center space-x-3">
                                     <Switch
-                                        id={`publish-switch-${product._id}`}
+                                        id={`publish-switch-${productId || i}`}
                                         checked={product?.is_published || false}
-                                        onCheckedChange={() => handlePublishedChange(product?._id)}
+                                        disabled={!hasProductId}
+                                        onCheckedChange={() => {
+                                            if (!hasProductId) return;
+                                            handlePublishedChange(productId);
+                                        }}
                                     />
                                     <div className="text-sm">
                                         <span
@@ -142,15 +150,31 @@ const ProductTable = ({ data }: { data: any[] }) => {
                             <TableCell className="px-6 py-4">
                                 <div className="flex items-center space-x-2">
                                     <Link
-                                        href={`/product/manage-product/view/?productId=${product?.id}`}
-                                        className="inline-flex items-center px-3 py-1.5 border border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg text-sm font-medium transition-colors">
+                                        href={hasProductId ? `/product/manage-product/view?productId=${productId}` : "#"}
+                                        aria-disabled={!hasProductId}
+                                        onClick={(e) => {
+                                            if (!hasProductId) e.preventDefault();
+                                        }}
+                                        className={`inline-flex items-center px-3 py-1.5 border rounded-lg text-sm font-medium transition-colors ${
+                                            hasProductId
+                                                ? "border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100"
+                                                : "border-gray-300 text-gray-400 bg-gray-100 cursor-not-allowed"
+                                        }`}>
                                         <FiEye size={14} className="mr-1" />
                                         View
                                     </Link>
 
                                     <button
-                                        onClick={() => router.push(`/product/manage-product/edit-product?id=${product.id}`)}
-                                        className="inline-flex items-center px-3 py-1.5 border border-green-300 text-green-700 bg-green-50 hover:bg-green-100 rounded-lg text-sm font-medium transition-colors">
+                                        onClick={() => {
+                                            if (!hasProductId) return;
+                                            router.push(`/product/manage-product/edit-product?id=${productId}`);
+                                        }}
+                                        disabled={!hasProductId}
+                                        className={`inline-flex items-center px-3 py-1.5 border rounded-lg text-sm font-medium transition-colors ${
+                                            hasProductId
+                                                ? "border-green-300 text-green-700 bg-green-50 hover:bg-green-100"
+                                                : "border-gray-300 text-gray-400 bg-gray-100 cursor-not-allowed"
+                                        }`}>
                                         <FiEdit size={14} className="mr-1" />
                                         Edit
                                     </button>
@@ -167,7 +191,7 @@ const ProductTable = ({ data }: { data: any[] }) => {
                                 </div>
                             </TableCell>
                         </TableRow>
-                    ))}
+                    )})}
                 </TableBody>
             </Table>
 
@@ -176,7 +200,11 @@ const ProductTable = ({ data }: { data: any[] }) => {
                 <DeleteConfirmDialog
                     isOpen={isDeleteDialogOpen}
                     onClose={() => setIsDeleteDialogOpen(false)}
-                    onConfirm={() => handleDeleteProduct(selectedProduct?._id)}
+                    onConfirm={() =>
+                        handleDeleteProduct(
+                            selectedProduct?._id || selectedProduct?.id
+                        )
+                    }
                     isDeleting={isLoading}
                 />
             )}
